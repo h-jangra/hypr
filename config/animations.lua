@@ -1,0 +1,15 @@
+hl.curve("easeOutQuint", { type = "bezier", points = { {0.22, 1}, {0.32, 1} } })
+hl.curve("easeInOutCubic", { type = "bezier", points = { {0.65, 0.05}, {0.35, 1} } })
+hl.curve("linear", { type = "bezier", points = { {0, 0}, {1, 1} } })
+hl.curve("almostLinear", { type = "bezier", points = { {0.4, 0.4}, {0.75, 1} } })
+hl.curve("quick", { type = "bezier", points = { {0.18, 0}, {0.12, 1} } })
+hl.curve("overshoot", { type = "bezier", points = { {0.5, 0.9}, {0.1, 1.04} } })
+
+hl.curve("easy", { type = "spring", mass = 1, stiffness = 320, dampening = 30 })
+hl.curve("rubber", { type = "spring", mass = 1, stiffness = 170, dampening = 22 })
+
+hl.animation({ leaf = "global", enabled = true, speed = 3, bezier = "easeOutQuint" })
+hl.animation({ leaf = "windows", enabled = true, speed = 3, spring = "easy", style = "slide" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeInOutCubic", style = "slide" })
+hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slide top" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slide bottom" })
