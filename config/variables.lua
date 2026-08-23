@@ -1,9 +1,9 @@
 -- Hyprland default apps
 
 TERMINAL     = "kitty"
-FILE_MANAGER = "dolphin"
-BROWSER      = "brave"
-EDITOR       = "gnome-text-editor --new-window"
+FILE_MANAGER = "nautilus"
+BROWSER      = "helium-browser"
+EDITOR       = "kitty nvim"
 CALCULATOR   = "gnome-calculator"
 
 -- Monitors
@@ -12,5 +12,5 @@ MONITOR2 = ""
 MONITOR3 = ""
 PRIMARY_MONITOR = MONITOR1
 
--- Workspaces
-NUM_WPM = 3 -- Number of workspaces per monitor (Max 10)
+-- Workspaces/monitor (Max 10)
+NUM_WPM = 5
