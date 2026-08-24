@@ -33,6 +33,12 @@ get_preview() {
 export -f get_preview
 
 # Stream uninstalled packages (Official repos first, then AUR)
+update_system() {
+  yay -Syu
+  pacman -Qq | sort -u > "$INSTALLED_FILE"
+}
+export -f update_system
+
 list_all() {
   { pacman -Slq; yay -Slqa 2>/dev/null; } | awk -v inst="$INSTALLED_FILE" '
     BEGIN {
@@ -79,8 +85,9 @@ fzf_args=(
   --bind 'alt-b:change-preview:bash -c "get_preview pkgbuild {}"'
   --bind "ctrl-i:reload(bash -c list_by_size)+change-prompt(Installed: )"
   --bind "ctrl-a:reload(bash -c list_all)+change-prompt(Package: )"
+  --bind "ctrl-u:execute(bash -c update_system)+reload(bash -c list_all)+change-prompt(Package: )"
   --color 'pointer:green,marker:green'
-  --header 'Package Installer - Tab: Select, Enter: Confirm | Ctrl-I: Installed (by size), Ctrl-A: All'
+  --header 'Package Installer - Tab: Select, Enter: Confirm | Ctrl-I: Installed, Ctrl-A: All, Ctrl-U: Update System'
   --prompt 'Package: '
 )
 
