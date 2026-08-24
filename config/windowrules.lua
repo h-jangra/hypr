@@ -9,7 +9,7 @@ local function float(match, size)
   })
 end
 
-float({ class = "^(org\\.gnome\\.Nautilus|org\\.kde\\.dolphin|org.gnome.Calculator|pkg-installer)$" })
+float({ class = "^(org.gnome.Nautilus|org.kde.dolphin|org.gnome.Calculator|pkg-installer|mpv|org.satty.satty)$" })
 float({ title = "^(Open|Save As|Settings|sh)$" })
 
 hl.window_rule({
