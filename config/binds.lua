@@ -76,9 +76,9 @@ hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/wall.sh && hyprlock"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(noctCall .. "session lock"))
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
-hl.bind("ALT + SPACE", hl.dsp.exec_cmd("kitty --class=pkg-installer ~/.config/hypr/config/scripts/installer.sh"))
+hl.bind("ALT + SPACE", hl.dsp.exec_cmd("kitty --class=pkg-installer ~/.config/hypr/scripts/installer.sh"))
 
 ---------------------------
 ---- HARDWARE CONTROLS ----
