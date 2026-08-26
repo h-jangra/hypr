@@ -78,7 +78,7 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(noctCall .. "panel-toggle launche
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(noctCall .. "session lock"))
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
-hl.bind("ALT + SPACE", hl.dsp.exec_cmd("kitty --class=pkg-installer ~/.config/hypr/scripts/installer.sh"))
+hl.bind("ALT + SPACE", hl.dsp.exec_cmd("foot -T 'pkg installer' ~/.config/hypr/scripts/installer.sh"))
 
 ---------------------------
 ---- HARDWARE CONTROLS ----
@@ -107,6 +107,7 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"),
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind("Print", hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
+hl.bind("ALT + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/window-screenshot.sh"))
 hl.bind(mainMod .. "+ SHIFT + T", hl.dsp.exec_cmd([[sh -c 'grim -g "$(slurp)" - | tesseract stdin stdout | wl-copy']]))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))

@@ -1,9 +1,9 @@
 -- Hyprland default apps
 
-TERMINAL     = "kitty"
+TERMINAL     = "foot"
 FILE_MANAGER = "nautilus"
 BROWSER      = "helium-browser"
-EDITOR       = "kitty nvim"
+EDITOR       = "gnome-text-editor"
 CALCULATOR   = "gnome-calculator"
 
 -- Monitors

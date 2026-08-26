@@ -5,12 +5,12 @@ local function float(match, size)
     match = match,
     float = true,
     center = true,
-    -- size = size or { "monitor_w*0.60", "monitor_h*0.50" },
+    size = size or { "monitor_w*0.70", "monitor_h*0.80" },
   })
 end
 
 float({ class = "^(org.gnome.Nautilus|org.kde.dolphin|org.gnome.Calculator|pkg-installer|mpv|org.satty.satty)$" })
-float({ title = "^(Open|Save As|Settings|sh)$" })
+float({ title = "^(sh|pkg installer)$" })
 
 hl.window_rule({
   match = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
