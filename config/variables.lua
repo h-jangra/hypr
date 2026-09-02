@@ -2,7 +2,7 @@
 
 TERMINAL     = "foot"
 FILE_MANAGER = "nautilus"
-BROWSER      = "helium-browser"
+BROWSER      = "firefox"
 EDITOR       = "gnome-text-editor"
 CALCULATOR   = "gnome-calculator"
 

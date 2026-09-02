@@ -1,150 +1,90 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-if ! command -v yay &>/dev/null; then
-  echo "Error: yay not found."
-  exit 1
-fi
-
-INSTALLED_FILE=$(mktemp)
-
-cleanup() {
-  trap - INT TERM EXIT
-  jobs -pr | xargs -r kill -TERM 2>/dev/null
-  rm -f "$INSTALLED_FILE"
-  exit 130
+command -v yay >/dev/null || {
+    echo "Error: yay not found."
+    exit 1
 }
 
-trap cleanup INT TERM
-trap 'rm -f "$INSTALLED_FILE"' EXIT
-
-pacman -Qq | sort -u > "$INSTALLED_FILE"
-
-get_preview() {
-  local mode="$1"
-  shift
-  local raw="$*"
-  local pkg="${raw#" [✓] "}"
-  pkg="${pkg#"[✓] "}"
-  pkg="${pkg#"    "}"
-  pkg="$(echo "$pkg" | awk '{print $NF}')"
-  [[ -z "$pkg" ]] && return
-
-  if [[ "$mode" == "pkgbuild" ]]; then
-    yay -Gpa "$pkg" 2>/dev/null | tail -n +5
-  else
-    pacman -Qi "$pkg" 2>/dev/null ||
-    pacman -Si "$pkg" 2>/dev/null ||
-    yay -Si "$pkg" 2>/dev/null ||
-    yay -Siia "$pkg" 2>/dev/null
-  fi
-}
-export -f get_preview
-
-update_system() {
-  yay -Syu
-  pacman -Qq | sort -u > "$INSTALLED_FILE"
-}
-export -f update_system
-
-list_all() {
-  {
+list_repo() {
     pacman -Slq
-    yay -Slqa 2>/dev/null
-  } | awk -v inst="$INSTALLED_FILE" '
-    BEGIN {
-      while ((getline line < inst) > 0)
-        installed[line] = 1
-      close(inst)
-    }
-    !seen[$0]++ && !($0 in installed) {
-      print "    " $0
-    }
-  '
 }
-export -f list_all
 
-list_by_size() {
-  LC_ALL=C pacman -Qi | awk '
-    /^Name/ {
-      pkg = $3
-    }
-    /^Installed Size/ {
-      val = $4
-      unit = $5
-      mult = 1
+list_installed() {
+    pacman -Qi |
+    awk '
+        /^Name/ {
+            name = $3
+        }
+        /^Installed Size/ {
+            size = $4
+            unit = $5
 
-      if (unit ~ /^GiB|^GB/)
-        mult = 1024 * 1024 * 1024
-      else if (unit ~ /^MiB|^MB/)
-        mult = 1024 * 1024
-      else if (unit ~ /^KiB|^KB/)
-        mult = 1024
+            mult = 1
+            if (unit == "KiB") mult = 1024
+            if (unit == "MiB") mult = 1024^2
+            if (unit == "GiB") mult = 1024^3
 
-      size_bytes = val * mult
-      size_str = sprintf("%7.2f %s", val, unit)
-
-      printf "%016.0f\t%-12s\t%s\n", size_bytes, size_str, pkg
-    }
-  ' | sort -rn | awk -F'\t' '{ printf "[✓] %-12s %s\n", $2, $3 }'
+            bytes = size * mult
+            printf "%020.0f\t[✓] %8.1f %-3s %s\n", bytes, size, unit, name
+        }
+    ' |
+    sort -rn |
+    cut -f2-
 }
-export -f list_by_size
-export INSTALLED_FILE
 
-fzf_args=(
-  --multi
-  --preview 'bash -c "get_preview info {}"'
-  --preview-label='alt-p: toggle preview, alt-b/B: toggle PKGBUILD, alt-j/k: scroll, tab: multi-select'
-  --preview-label-pos='bottom'
-  --preview-window 'down:65%:wrap'
-  --bind 'ctrl-c:abort'
-  --bind 'alt-p:toggle-preview'
-  --bind 'alt-d:preview-half-page-down,alt-u:preview-half-page-up'
-  --bind 'alt-k:preview-up,alt-j:preview-down'
-  --bind 'alt-b:change-preview:bash -c "get_preview pkgbuild {}"'
-  --bind "ctrl-i:reload(bash -c list_by_size)+change-prompt(Installed: )"
-  --bind "ctrl-a:reload(bash -c list_all)+change-prompt(Package: )"
-  --bind "ctrl-u:execute-silent(bash -c update_system)+reload(bash -c list_all)+change-prompt(Package: )"
-  --color 'pointer:green,marker:green'
-  --header 'Package Installer - Tab: Select, Enter: Confirm | Ctrl-I: Installed, Ctrl-A: All, Ctrl-U: Update System'
-  --prompt 'Package: '
+preview() {
+    local pkg="${1##* }"
+    pacman -Qi "$pkg" 2>/dev/null ||
+        yay -Si "$pkg" 2>/dev/null
+}
+
+export -f preview list_repo list_installed
+
+selected="$(
+    list_repo |
+    fzf \
+        --multi \
+        --layout=reverse \
+        --height=100% \
+        --border \
+        --preview='bash -c "preview {}"' \
+        --preview-window='right:55%:wrap' \
+        --bind='alt-p:toggle-preview' \
+        --bind='alt-i:reload(bash -c list_installed)+change-prompt(Installed> )' \
+        --bind='alt-a:reload(bash -c list_repo)+change-prompt(Package> )' \
+        --bind='tab:toggle+down' \
+        --bind='btab:toggle+up' \
+        --color='pointer:green,marker:green' \
+        --header='TAB select • ENTER install/remove • ALT-I installed • ALT-A packages • ALT-P preview' \
+        --prompt='Package> '
+)"
+
+(( $? == 0 )) || exit 130
+[[ -z "$selected" ]] && exit 0
+
+mapfile -t pkgs < <(
+    awk '{print $NF}' <<< "$selected"
 )
 
-selected=$(list_all | fzf "${fzf_args[@]}")
-fzf_status=$?
+install=()
+remove=()
 
-if (( fzf_status != 0 )); then
-  exit 130
-fi
-
-if [[ -n "$selected" ]]; then
-  install=()
-  remove=()
-
-  while IFS= read -r entry; do
-    pkg="${entry#" [✓] "}"
-    pkg="${pkg#"[✓] "}"
-    pkg="${pkg#"    "}"
-    pkg="$(echo "$pkg" | awk '{print $NF}')"
-    [[ -z "$pkg" ]] && continue
-
-    if grep -Fxq "$pkg" "$INSTALLED_FILE"; then
-      remove+=("$pkg")
+for pkg in "${pkgs[@]}"; do
+    if pacman -Q "$pkg" &>/dev/null; then
+        remove+=("$pkg")
     else
-      install+=("$pkg")
+        install+=("$pkg")
     fi
-  done <<< "$selected"
+done
 
-  if (( ${#install[@]} > 0 )); then
-    echo "Installing: ${install[*]}"
+if ((${#install[@]})); then
     yay -S "${install[@]}"
-  fi
-
-  if (( ${#remove[@]} > 0 )); then
-    echo "Removing: ${remove[*]}"
-    yay -Rns "${remove[@]}"
-  fi
-
-  if command -v updatedb &>/dev/null; then
-    nohup sudo updatedb >/dev/null 2>&1 &
-  fi
 fi
+
+if ((${#remove[@]})); then
+    yay -Rns "${remove[@]}"
+fi
+
+command -v updatedb >/dev/null &&
+    sudo updatedb >/dev/null 2>&1 &
+
